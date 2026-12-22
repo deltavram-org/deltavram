@@ -11,14 +11,13 @@
 `deltavram` streams Parquet/Delta Lake feature tables straight into GPU VRAM using Rust `deltalake`, Apache Arrow background prefetching, pre-allocated page-locked (pinned) host + VRAM ring buffers, and dual CUDA streams (`copy_stream` + `compute_stream`) synchronized with per-slot `torch.cuda.Event` barriers.
 
 ---
-
 ## Key Capabilities
 
-- **Zero-JVM Streaming (`DeltaVRAMStream`):** Reads Delta snapshots and Change Data Feed (`load_cdf`) directly into GPU VRAM, coalesces outputs with `commit_every_rows`, commits via atomic `DeltaTable.merge()`, and recovers cleanly from preemption via atomic `CheckpointStore` watermarks.
-- **PyTorch & DLPack DataLoader (`DeltaVRAMLoader`):** Yields GPU-resident `VRAMBatch` objects implementing `__dlpack__` / `__dlpack_device__` for zero-copy handoff (`torch.from_dlpack(batch)`), deterministic DDP sharding (`rank`, `world_size`, `drop_last`, `set_epoch`), and proactive + reactive CUDA OOM batch-halving (`step_with_oom_guard`).
-- **Constant VRAM Footprint:** Streams arbitrary-length tables in $O(\text{num\_slots})$ GPU memory rather than materializing full Arrow tables in RAM/VRAM.
+- **Zero-JVM Streaming** (`DeltaVRAMStream`): Reads Delta snapshots and Change Data Feed (`load_cdf`) directly into GPU VRAM, coalesces outputs with `commit_every_rows`, commits via atomic `DeltaTable.merge()`, and recovers cleanly from preemption via atomic `CheckpointStore` watermarks.
+- **PyTorch & DLPack DataLoader** (`DeltaVRAMLoader`): Yields GPU-resident `VRAMBatch` objects implementing `__dlpack__` / `__dlpack_device__` for zero-copy handoff (`torch.from_dlpack(batch)`), deterministic DDP sharding (`rank`, `world_size`, `drop_last`, `set_epoch`), and proactive + reactive CUDA OOM batch-halving (`step_with_oom_guard`).
+- **Constant VRAM Footprint:** Streams arbitrary-length tables in `O(num_slots)` GPU memory rather than materializing full Arrow tables in RAM/VRAM.
 - **Enterprise Delta Protocol Support:** Uses zero-copy `pyarrow_dataset` by default and automatically falls back to `datafusion` when reading tables with **Deletion Vectors** or **Column Mapping** (`engine="auto"`).
-- **Energy & Throughput Telemetry (`TelemetryTracker`):** Samples live GPU wattage via `pynvml` (with `nvidia-smi` fallback) and appends Auto Loader-ready JSONL records (`rows_per_sec`, `peak_vram_mb`, `avg_power_watts`, `rows_per_joule`).
+- **Energy & Throughput Telemetry** (`TelemetryTracker`): Samples live GPU wattage via `pynvml` (with `nvidia-smi` fallback) and appends Auto Loader-ready JSONL records (`rows_per_sec`, `peak_vram_mb`, `avg_power_watts`, `rows_per_joule`).
 
 ---
 
