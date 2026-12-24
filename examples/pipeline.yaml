@@ -1,0 +1,41 @@
+pipeline_name: "demo_pipeline"
+artifact_dir: "./artifacts/demo_pipeline"
+
+data:
+  source_table: "./lake/features_delta"
+  target_table: "./lake/predictions_delta"
+  dlq_table: "./lake/predictions_dlq_delta"
+  id_col: "id"
+  feature_col: "features"
+  label_col: "label"
+  feature_dim: 512
+
+model:
+  architecture: "mlp"
+  hidden_dim: 1024
+  output_dim: 1
+  compression: "fp16"       # Switch to "subbit" when subbit-runtime is installed
+  rank: 16
+
+train:
+  epochs: 3
+  batch_size: 256
+  lr: 0.001
+  loss: "mse"
+  val_fraction: 0.1
+  max_drift_tol: 0.05
+  seed: 42
+  device: "auto"
+
+score:
+  mode: "cdf"
+  batch_size: 1024
+  ring_slots: 3
+  commit_every_rows: 10000
+  quarantine_non_finite: true
+  score_col: "prediction"
+  device: "auto"
+
+telemetry:
+  sample_interval_ms: 100
+  enabled: true

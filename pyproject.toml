@@ -16,14 +16,20 @@ dependencies = [
     "pyarrow>=15.0.0",
     "numpy>=1.26.0",
     "torch>=2.2.0",
+    "pyyaml>=6.0.0",
+    "safetensors>=0.4.0",
 ]
 
 [project.optional-dependencies]
 telemetry = ["nvidia-ml-py>=12.0.0"]
+subbit = ["subbit-runtime>=0.4.0"]
 dev = [
     "pytest>=8.0.0",
     "ruff>=0.8.0",
 ]
+
+[project.scripts]
+deltavram = "deltavram.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/deltavram-org/deltavram"
