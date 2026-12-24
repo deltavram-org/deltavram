@@ -2,6 +2,15 @@
 
 All notable changes to `deltavram` are documented here.
 
+## [0.2.0] - 2026-12-25
+
+### Added
+- **Unified Pipeline CLI (`deltavram`):** Config-driven `init-config`, `train`, `score`, and `status [--json]` commands backed by strict `pipeline.yaml` validation and cloud URI / `storage_options` passthrough (`examples/pipeline.yaml`).
+- **Cryptographic Model Integrity & Drift Gate:** Atomic `.safetensors` + SHA-256 `manifest.json` pinned to `source_delta_version`, optional `subbit-runtime` `FactorizedBinaryLinear` SVD compression, `train.max_drift_tol` failure gate, and pre-VRAM SHA-256 verification before scoring.
+- **Hardened Incremental Scoring & DLQ:** Auto-bootstrap from snapshot v0 into Delta Change Data Feed (`load_cdf`), Arrow `string_view` / `arro3` normalization, NaN/Inf/malformed row quarantine to a lineage-stamped Delta Dead-Letter Queue (`dlq_table`) with strict-fail toggle, multi-dimensional `output_dim > 1` vector outputs, and lineage-stamped atomic `MERGE` (`_deltavram_run_id`, `_source_delta_version`, `_model_sha256`, `_scored_at_utc`).
+- **End-to-End Scale Benchmark (`benchmarks/bench_pipeline_e2e.py`):** 200k-row RTX 3050 FP16 vs. `subbit-runtime` benchmark covering `train`, `score_snapshot`, incremental `score_cdf` with NaN DLQ injection, and `subbit-databricks` Medallion ETL.
+- **Expanded CPU-CI & Protocol Coverage:** Added CPU-safe tests for Deletion Vectors, Column Mapping (`delta.columnMapping.mode="name"`), `abfss://`/`s3://` `storage_options` propagation, drift-gate rejection, strict non-finite failure, multi-dim outputs, `TelemetryTracker`, and the 3-repo Medallion bridge.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added

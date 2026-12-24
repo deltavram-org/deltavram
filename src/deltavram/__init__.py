@@ -30,4 +30,4 @@ __all__ = [
     "arrow_vector_column_to_numpy",
     "probe_hardware",
 ]
-__version__ = "0.1.0"
+__version__ = "0.2.0"
