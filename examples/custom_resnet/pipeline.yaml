@@ -1,2 +1,41 @@
-powershell.exe -NoProfile -Command "Get-Clipboard -Raw" | tr -d '\r' > ~/deltavram/examples/custom_resnet/pipeline.yaml
+pipeline_name: "custom_tabular_resnet"
+artifact_dir: "./artifacts/custom_tabular_resnet"
 
+data:
+  source_table: "./lake/features_delta"
+  target_table: "./lake/predictions_delta"
+  dlq_table: "./lake/predictions_dlq_delta"
+  id_col: "id"
+  feature_col: "features"
+  label_col: "label"
+  feature_dim: 128
+
+model:
+  architecture: "resnet_model:build_tabular_resnet"
+  hidden_dim: 256
+  output_dim: 1
+  compression: "fp16"       # Switch to "subbit" when subbit-runtime is installed
+  rank: 16
+
+train:
+  epochs: 4
+  batch_size: 256
+  lr: 0.001
+  loss: "mse"
+  val_fraction: 0.1
+  max_drift_tol: 0.05
+  seed: 42
+  device: "auto"
+
+score:
+  mode: "cdf"
+  batch_size: 1024
+  ring_slots: 3
+  commit_every_rows: 10000
+  quarantine_non_finite: true
+  score_col: "prediction"
+  device: "auto"
+
+telemetry:
+  sample_interval_ms: 100
+  enabled: true
