@@ -1,0 +1,13 @@
+name: Release Wheel
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    uses: deltavram-org/.github/.github/workflows/reusable-release-wheel.yml@main
