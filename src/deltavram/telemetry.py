@@ -24,7 +24,7 @@ def _package_version() -> str:
     try:
         return importlib.metadata.version("deltavram")
     except importlib.metadata.PackageNotFoundError:
-        return "0.2.0"
+        return "0.2.1"
 
 
 class GPUPowerSampler:

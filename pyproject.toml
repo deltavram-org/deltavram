@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "deltavram"
-version = "0.2.0"
+version = "0.2.1"
 description = "Zero-JVM direct Delta Lake to GPU VRAM streaming engine with pinned-memory ring buffers, overlapped CUDA DMA, DLPack DataLoader, and Delta CDF support."
 readme = "README.md"
 requires-python = ">=3.10"
