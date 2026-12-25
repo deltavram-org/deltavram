@@ -63,10 +63,17 @@ def build_model(model_cfg: ModelConfig, feature_dim: int) -> nn.Module:
 
 def _set_submodule(root: nn.Module, dotted_name: str, new_module: nn.Module) -> None:
     parts = dotted_name.split(".")
-    parent = root
+    parent: nn.Module = root
     for part in parts[:-1]:
-        parent = getattr(parent, part)
-    setattr(parent, parts[-1], new_module)
+        if isinstance(parent, (nn.ModuleList, nn.Sequential)) and part.isdigit():
+            parent = parent[int(part)]
+        else:
+            parent = getattr(parent, part)
+    leaf = parts[-1]
+    if isinstance(parent, (nn.ModuleList, nn.Sequential)) and leaf.isdigit():
+        parent[int(leaf)] = new_module
+    else:
+        setattr(parent, leaf, new_module)
 
 
 def _is_subbit_eligible(layer: nn.Linear) -> bool:
@@ -177,12 +184,18 @@ def load_model_from_manifest(
             )
             _set_submodule(model, name, packed)
 
-    # Match saved FP16 dtypes on uncompressed linear layers before strict load
-    for _, module in model.named_modules():
-        if isinstance(module, nn.Linear):
-            module.to(device=target_device, dtype=torch.float16)
-
     state = load_file(str(model_path), device=str(target_device))
+
+    # Move all submodules (including LayerNorm, BatchNorm, and buffers) to target_device
+    # and match each tensor's dtype to the verified safetensors artifact before strict load.
+    model.to(device=target_device)
+    for name, param in model.named_parameters():
+        if name in state and param.dtype != state[name].dtype:
+            param.data = param.data.to(device=target_device, dtype=state[name].dtype)
+    for name, buf in model.named_buffers():
+        if buf is not None and name in state and buf.dtype != state[name].dtype:
+            buf.data = buf.data.to(device=target_device, dtype=state[name].dtype)
+
     model.load_state_dict(state, strict=True)
     model.eval()
     return model
