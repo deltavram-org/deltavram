@@ -65,6 +65,17 @@ Measured locally on an **NVIDIA GeForce RTX 3050 Laptop GPU** (4 GB VRAM, CC 8.6
 
 ---
 
+### 4. Out-of-Core Scale, `s3://` Prefetching, & Numerical Parity (RTX 3050 4 GB)
+
+* **Out-of-Core Flat VRAM (`12.29 GB` on 4 GB GPU):** Streamed 12.29 GB of Delta Lake vectors through `DeltaVRAMStream` at a flat **73.8 MB** allocated VRAM (zero OOMs, zero memory creep).
+* **Cloud Object-Store Overlap (`s3://`):** Background-threaded HTTP 206 Parquet range prefetching (`prefetch_batches=3`) delivered **1.78× higher throughput** and **3.87× lower time-to-first-batch** vs. naive full-table S3 loads.
+* **Exact Numerical & ID Parity (20,000 rows, multi-partition Delta sink):**
+  * **FP16:** `max_abs_err = 0.00e+00`, `cosine_sim = 1.00000000`, exact row-ID preservation.
+  * **FP32:** `max_abs_err = 1.55e-06`, `mean_abs_err = 1.65e-07`, `cosine_sim = 1.00000000`, exact row-ID preservation.
+
+![Out-of-Core Flat VRAM](assets/out_of_core_flat_vram.png)
+![S3 Streaming Benchmark](assets/s3_streaming_benchmark.png)
+
 ## Installation
 
 Requires Linux (or WSL2 Ubuntu) with Python 3.10+ and PyTorch 2.2+ (CUDA GPU optional; CPU/DataFusion fallback supported).
