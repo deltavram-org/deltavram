@@ -1,5 +1,7 @@
 # deltavram
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/deltavram-org/deltavram/blob/main/notebooks/deltavram_subbit_colab_t4.ipynb)
+
 [![CI](https://github.com/deltavram-org/deltavram/actions/workflows/ci.yml/badge.svg)](https://github.com/deltavram-org/deltavram/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.2%2B-EE4C2C.svg)](https://pytorch.org/)
